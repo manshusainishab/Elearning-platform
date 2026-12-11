@@ -6,18 +6,37 @@ on:
       - 'v*.*.*'
   workflow_dispatch:
     inputs:
-      image_tag:
-        description: 'Docker image tag to build and push (e.g., manual-test or v1.2.3)'
-        required: false
-        default: 'manual-latest'
+      release_tag:
+        description: 'Version tag to create and deploy (e.g., v1.0.1)'
+        required: true
         type: string
-
 
 permissions:
   id-token: write
   contents: read
 
 jobs:
+  create-tag:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout branch
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GH_TAG_PAT }}
+
+      - name: Create and push Git tag
+        run: |
+          TAG="${{ inputs.release_tag }}"
+          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Tag must match v*.*.* (e.g., v1.0.1)"
+            exit 1
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag "$TAG"
+          git push origin "$TAG"
+          
   release:
     runs-on: ubuntu-latest
 
