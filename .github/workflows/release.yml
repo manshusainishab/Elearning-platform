@@ -4,6 +4,14 @@ on:
   push:
     tags:
       - 'v*.*.*'
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: 'Docker image tag to build and push (e.g., manual-test or v1.2.3)'
+        required: false
+        default: 'manual-latest'
+        type: string
+
 
 permissions:
   id-token: write
